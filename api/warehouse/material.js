@@ -14,14 +14,16 @@ export default {
 			}
 		});
 	},
-	getLabelInfo: (labelCode, operate, formCode) => {
+	// 标签信息查询：outType 出库类型，1 直接出库，2 线边仓发料，不传则由后台默认处理
+	getLabelInfo: (labelCode, operate, formCode, outType) => {
 		return request({
 			url: `${prefixUrl}wms/warehouseForm/material/labelCodeInfo`,
 			method: "GET",
 			data: {
 				labelCode,
 				operate,
-				formCode
+				formCode,
+				outType
 			}
 		});
 	},
