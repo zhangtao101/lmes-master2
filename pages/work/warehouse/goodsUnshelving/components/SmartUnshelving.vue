@@ -100,8 +100,8 @@
 		<!-- 底部按钮：关闭连接 + 取货 -->
 		<view class="submit-btn-wrapper">
 			<view class="btn-row">
-				<button class="close-btn" :class="{ disabled: isClosing || !labelCode }" @click="onCloseLink"
-					:disabled="isClosing || !labelCode">
+				<button class="close-btn" :class="{ disabled: isClosing || !storageCode }" @click="onCloseLink"
+					:disabled="isClosing || !storageCode">
 					<text>{{ isClosing ? $t('warehouse.loadingDots') : $t('warehouse.closeLink') }}</text>
 				</button>
 				<button class="submit-btn" :class="{ disabled: isSubmitting || labelList.length === 0 }" @click="onSubmit"
