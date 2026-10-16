@@ -86,17 +86,42 @@
 						<view class="label">{{$t('warehouse.equipmentName')}}</view>
 						<view class="value">{{equipInfo.equipName || '--'}}</view>
 					</view>
-					<view class="info-item">
+					<!-- <view class="info-item">
 						<view class="label">{{$t('warehouse.currentProcess')}}</view>
-						<view class="value highlight">{{equipInfo.processName || '--'}}</view>
-					</view>
+						<view class="value highlight">{{currentProcess ? currentProcess.processName : '--'}}</view>
+					</view> -->
 				</view>
 				<view class="empty-tip" v-else-if="!loadingEquip">
 					<text>{{$t('warehouse.scanOrInputEquip')}}</text>
 				</view>
 			</view>
 
-			<!-- 3. 物料清单区域 -->
+			<!-- 3. 工序选择：默认选中第一个，决定物料清单查询的 functionId、bindingId -->
+			<view class="scan-section" v-if="processList.length > 0">
+				<view class="header">
+					<view class="left">
+						<uni-icons type="gear" color="#fff" size="18"></uni-icons>
+						<text>{{$t('warehouse.processSelectTitle')}}</text>
+					</view>
+				</view>
+				<view class="process-picker-row">
+					<picker
+						class="process-picker"
+						:value="processIndex"
+						:range="processList"
+						range-key="processName"
+						@change="onProcessChange"
+					>
+						<view class="picker-value">
+							<text class="process-name">{{currentProcess ? currentProcess.processName : '--'}}</text>
+							<text class="process-code" v-if="currentProcess && currentProcess.processCode">{{currentProcess.processCode}}</text>
+							<uni-icons type="arrowdown" size="14" color="#999"></uni-icons>
+						</view>
+					</picker>
+				</view>
+			</view>
+
+			<!-- 4. 物料清单区域 -->
 			<view class="scan-section" v-if="materialList.length > 0">
 				<view class="header">
 					<view class="left">
@@ -147,7 +172,7 @@
 				</view>
 			</view>
 
-			<!-- 4. 标签上料区域 -->
+			<!-- 5. 标签上料区域 -->
 			<view class="scan-section" v-if="selectedItem">
 				<view class="header">
 					<view class="left">
@@ -255,6 +280,10 @@ export default {
 			equipInfo: {},
 			loadingEquip: false,
 
+			// 工序选择：设备绑定的工序列表，默认选中第一个
+			processList: [],
+			processIndex: 0,
+
 			// 物料清单
 			materialList: [],
 			loadingMaterial: false,
@@ -293,6 +322,10 @@ export default {
 		// #endif
 	},
 	computed: {
+		// 当前选中的工序，提供物料清单与上料所需的 functionId、bindingId
+		currentProcess() {
+			return this.processList.length > 0 ? this.processList[this.processIndex] : null;
+		},
 		canSubmit() {
 			return this.selectedItem &&
 				this.labelCode &&
@@ -347,6 +380,8 @@ export default {
 			// 清除下游数据
 			this.equipCode = '';
 			this.equipInfo = {};
+			this.processList = [];
+			this.processIndex = 0;
 			this.materialList = [];
 			this.selectedIndex = -1;
 			this.selectedItem = null;
@@ -403,6 +438,8 @@ export default {
 			}
 			this.loadingEquip = true;
 			this.equipInfo = {};
+			this.processList = [];
+			this.processIndex = 0;
 			this.materialList = [];
 			this.selectedIndex = -1;
 			this.selectedItem = null;
@@ -414,6 +451,9 @@ export default {
 				this.loadingEquip = false;
 				if (resp.code == 200 || resp.code == '200') {
 					this.equipInfo = resp.data || {};
+					// 工序列表：默认选中第一个
+					this.processList = this.equipInfo.processList || [];
+					this.processIndex = 0;
 					if (this.equipInfo.equipCode) {
 						// 工单和设备都加载成功后，自动加载物料清单
 						this.loadMaterialList();
@@ -429,17 +469,34 @@ export default {
 			});
 		},
 
+		// ========== 工序选择 ==========
+		// 切换工序：重新加载该工序的物料清单并清空上料状态
+		onProcessChange(e) {
+			this.processIndex = Number(e.detail.value);
+			this.materialList = [];
+			this.selectedIndex = -1;
+			this.selectedItem = null;
+			this.labelCode = '';
+			this.feedNumber = '';
+			this.checkStatus = '';
+			this.checkResult = {};
+			this.checkErrorMsg = '';
+			this.loadMaterialList();
+		},
+
 		// ========== 物料清单 ==========
 		loadMaterialList() {
-			const { functionId, bindingId, workstationCode } = this.equipInfo;
-			if (!functionId || !bindingId) {
+			// functionId、bindingId 取自当前选中的工序
+			const { workstationCode } = this.equipInfo;
+			const process = this.currentProcess;
+			if (!process || !process.functionId || !process.bindingId) {
 				showBeautyToast({ title: this.$t('warehouse.lackStepOrBind'), icon: 'none' });
 				return;
 			}
 			this.loadingMaterial = true;
 			moldMountingApi.listSmtFeed(
-				functionId,
-				bindingId,
+				process.functionId,
+				process.bindingId,
 				this.worksheetCode,
 				workstationCode,
 				1,
@@ -529,14 +586,19 @@ export default {
 		onSubmit() {
 			if (!this.canSubmit) return;
 
-			const { workstationCode, functionId, bindingId } = this.equipInfo;
+			const { workstationCode } = this.equipInfo;
+			const process = this.currentProcess;
+			if (!process || !process.functionId || !process.bindingId) {
+				showBeautyToast({ title: this.$t('warehouse.lackStepOrBind'), icon: 'none' });
+				return;
+			}
 
 			this.isSubmitting = true;
 			moldMountingApi.smtFeed(
 				workstationCode,
 				this.worksheetCode,
-				functionId,
-				bindingId,
+				process.functionId,
+				process.bindingId,
 				this.labelCode,
 				String(this.feedNumber),
 				this.selectedItem.materialCode,
@@ -568,6 +630,8 @@ export default {
 			this.equipCode = '';
 			this.equipInfo = {};
 			this.loadingEquip = false;
+			this.processList = [];
+			this.processIndex = 0;
 			this.materialList = [];
 			this.loadingMaterial = false;
 			this.selectedIndex = -1;
@@ -724,6 +788,36 @@ export default {
 					color: #667eea;
 					font-weight: bold;
 				}
+			}
+		}
+	}
+
+	/* 工序选择 */
+	.process-picker-row {
+		padding: 24rpx 30rpx;
+
+		.process-picker {
+			width: 100%;
+		}
+
+		.picker-value {
+			display: flex;
+			align-items: center;
+			gap: 16rpx;
+			padding: 20rpx 24rpx;
+			background: #f5f7fa;
+			border-radius: 12rpx;
+
+			.process-name {
+				font-size: 28rpx;
+				color: #333;
+				font-weight: 500;
+			}
+
+			.process-code {
+				flex: 1;
+				font-size: 24rpx;
+				color: #999;
 			}
 		}
 	}
