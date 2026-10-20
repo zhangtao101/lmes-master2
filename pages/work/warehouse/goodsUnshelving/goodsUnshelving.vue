@@ -57,6 +57,12 @@
 							<view class="index-circle">{{index + 1}}</view>
 						</view>
 						<view class="item-info">
+							<!-- 任务状态单独一行，右上角显示 -->
+							<view class="item-state-row">
+								<text class="task-state" :class="item.state == 2 ? 'state-done' : (item.state == 1 ? 'state-doing' : 'state-todo')">
+									{{getTaskStateText(item.state)}}
+								</text>
+							</view>
 							<view class="item-row">
 								<text class="item-label">{{$t('warehouse.taskCode')}}</text>
 								<text class="item-value">{{item.taskCode || '--'}}</text>
@@ -85,11 +91,19 @@
 								<text class="item-label">{{$t('warehouse.finishedQty')}}</text>
 								<text class="item-value">{{item.finishNumber || 0}}</text>
 							</view>
-						</view>
-						<view class="item-action">
-							<text class="task-state" :class="item.state == 2 ? 'state-done' : (item.state == 1 ? 'state-doing' : 'state-todo')">
-								{{getTaskStateText(item.state)}}
-							</text>
+							<view class="item-row">
+								<text class="item-label">{{$t('warehouse.currentStorageCode')}}</text>
+								<text class="item-value">{{item.currentStorageCode || '--'}}</text>
+							</view>
+							<view class="item-row">
+								<text class="item-label">{{$t('warehouse.currentWareAreaName')}}</text>
+								<text class="item-value">{{item.currentWareAreaName || '--'}}</text>
+							</view>
+							<view class="item-row">
+								<!-- 标签操作标记：1 可直接领取 2 需下料回库后重新领取 3 需下料回库并重新盘点 4 待上架暂不可领取 0 未知 -->
+								<text class="item-label">{{$t('warehouse.labelLocationType')}}</text>
+								<text class="item-value">{{getLabelLocationTypeText(item.labelLocationType)}}</text>
+							</view>
 						</view>
 					</view>
 				</view>
@@ -328,6 +342,30 @@
 				this.selectedIndex = '';
 				this.selectedItem = null;
 				this.loadToDoTask();
+			},
+
+			// 标签操作标记文案：1可直接领取 2需下料回库后重新领取
+			// 3需下料回库并重新盘点 4已下发待上架暂不可领取 0未知
+			getLabelLocationTypeText(type) {
+				if (type == null) {
+					return '--';
+				}
+				if (type == 0) {
+					return this.$t('warehouse.labelLocationType0');
+				}
+				if (type == 1) {
+					return this.$t('warehouse.labelLocationType1');
+				}
+				if (type == 2) {
+					return this.$t('warehouse.labelLocationType2');
+				}
+				if (type == 3) {
+					return this.$t('warehouse.labelLocationType3');
+				}
+				if (type == 4) {
+					return this.$t('warehouse.labelLocationType4');
+				}
+				return String(type);
 			},
 
 			// 任务状态文案：-1未执行 1执行中 2执行完成
@@ -677,6 +715,8 @@
 
 	.item-info {
 		flex: 1;
+		/* 允许子元素收缩，避免长内容撑破卡片 */
+		min-width: 0;
 	}
 
 	.item-row {
@@ -688,18 +728,27 @@
 	.item-label {
 		font-size: 22rpx;
 		color: #999;
-		min-width: 110rpx;
+		min-width: 150rpx;
+		padding-right: 10rpx;
+		text-align: right;
+		flex-shrink: 0;
 	}
 
 	.item-value {
+		flex: 1;
+		min-width: 0;
 		font-size: 24rpx;
 		color: #333;
 		font-weight: 500;
+		/* 超出父元素宽度时换行显示 */
+		white-space: normal;
+		word-break: break-all;
 	}
 
-	.item-action {
-		flex-shrink: 0;
-		margin-left: 16rpx;
+	.item-state-row {
+		display: flex;
+		justify-content: flex-end;
+		padding: 4rpx 0 8rpx;
 	}
 
 	.task-state {
