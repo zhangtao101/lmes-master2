@@ -97,13 +97,14 @@
 						{{$t('sanyan.selectBtn')}}
 					</view>
 				</view>
+
+				<!-- 日期范围选择日历 -->
+				<uv-calendars ref="rangeCalendar" mode="range" :startText="$t('sanyan.calendarStart')"
+					:endText="$t('sanyan.calendarEnd')" color="#667eea" confirmColor="#667eea" :round="24"
+					:date="calendarDate" @confirm="onRangeConfirm"></uv-calendars>
 			</view>
 		</uv-popup>
 
-		<!-- 日期范围选择日历 -->
-		<uv-calendars ref="rangeCalendar" mode="range" :startText="$t('sanyan.calendarStart')"
-			:endText="$t('sanyan.calendarEnd')" color="#667eea" confirmColor="#667eea" :round="24"
-			:date="calendarDate" @confirm="onRangeConfirm"></uv-calendars>
 	</view>
 </template>
 
