@@ -225,7 +225,7 @@
 	"sanyan.selectBtn": "选择",
 	"sanyan.cancelBtn": "取消",
 	"sanyan.rangePlaceholder": "请选择日期范围",
-	"sanyan.lineCodePlaceholder": "请输入产线代码",
+	"sanyan.lineCodePlaceholder": "请输入产线名称",
 	"sanyan.calendarStart": "开始",
 	"sanyan.calendarEnd": "结束",
 	"sanyan.calendarConfirm": "确定",

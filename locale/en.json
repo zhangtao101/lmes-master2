@@ -225,7 +225,7 @@
 	"sanyan.selectBtn": "Select",
 	"sanyan.cancelBtn": "Cancel",
 	"sanyan.rangePlaceholder": "Select date range",
-	"sanyan.lineCodePlaceholder": "Enter line code",
+	"sanyan.lineCodePlaceholder": "Enter line name",
 	"sanyan.calendarStart": "Start",
 	"sanyan.calendarEnd": "End",
 	"sanyan.calendarConfirm": "OK",

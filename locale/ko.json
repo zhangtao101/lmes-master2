@@ -225,7 +225,7 @@
     "sanyan.selectBtn": "선택",
     "sanyan.cancelBtn": "취소",
     "sanyan.rangePlaceholder": "날짜 범위 선택",
-    "sanyan.lineCodePlaceholder": "라인 코드 입력",
+    "sanyan.lineCodePlaceholder": "라인 이름 입력",
     "sanyan.calendarStart": "시작",
     "sanyan.calendarEnd": "종료",
     "sanyan.calendarConfirm": "확인",
