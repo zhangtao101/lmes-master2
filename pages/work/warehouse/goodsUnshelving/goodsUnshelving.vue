@@ -134,32 +134,37 @@
 				<view class="card-content">
 					<!-- 订单信息 -->
 					<view class="order-info" v-if="orderLoaded">
-						<view class="table-wrapper">
-							<view class="table-row table-header">
-								<view class="table-cell" style="flex: 1.5;">{{$t('warehouse.tagCode')}}</view>
-								<view class="table-cell" style="flex: 1.5;">{{$t('warehouse.code')}}</view>
-								<view class="table-cell" style="flex: 2;">{{$t('warehouse.materialName')}}</view>
-								<view class="table-cell" style="flex: 1;">{{$t('warehouse.qty')}}</view>
-								<view class="table-cell" style="flex: 1;">{{$t('warehouse.status')}}</view>
-							</view>
-							<view class="table-row"
-								v-for="item in materialList"
-								:key="item.labelCode"
-								:class="{ 
-									active: unshelvingMode === 'normal' && selectedIndex === item.labelCode,
-									clickable: unshelvingMode === 'normal' 
-								}"
-								@click="onRowSelect(item)"
-							>
-								<view class="table-cell" style="flex: 1.5;">{{item.labelCode || '--'}}</view>
-								<view class="table-cell" style="flex: 1.5;">{{item.materialCode || '--'}}</view>
-								<view class="table-cell" style="flex: 2;">{{item.materialName || '--'}}</view>
-								<view class="table-cell highlight" style="flex: 1;">{{item.number || '--'}}</view>
-								<view class="table-cell" style="flex: 1;" :class="item.finishFlag == -1 ? 'text-warn' : 'text-success'">
-									{{item.finishFlag == -1 ? $t('warehouse.notShelved') : $t('warehouse.shelved')}}
+						<!-- 字段较多，表格支持横向滚动 -->
+						<scroll-view class="table-wrapper" scroll-x="true">
+							<view class="table-inner">
+								<view class="table-row table-header">
+									<view class="table-cell" style="flex: 1.5;">{{$t('warehouse.tagCode')}}</view>
+									<view class="table-cell" style="flex: 1.5;">{{$t('warehouse.code')}}</view>
+									<view class="table-cell" style="flex: 2;">{{$t('warehouse.materialName')}}</view>
+									<view class="table-cell" style="flex: 1;">{{$t('warehouse.qty')}}</view>
+									<view class="table-cell" style="flex: 1.5;">{{$t('warehouse.currentStorageCode')}}</view>
+									<view class="table-cell" style="flex: 1;">{{$t('warehouse.status')}}</view>
+								</view>
+								<view class="table-row"
+									v-for="item in materialList"
+									:key="item.labelCode"
+									:class="{ 
+										active: unshelvingMode === 'normal' && selectedIndex === item.labelCode,
+										clickable: unshelvingMode === 'normal' 
+									}"
+									@click="onRowSelect(item)"
+								>
+									<view class="table-cell" style="flex: 1.5;">{{item.labelCode || '--'}}</view>
+									<view class="table-cell" style="flex: 1.5;">{{item.materialCode || '--'}}</view>
+									<view class="table-cell" style="flex: 2;">{{item.materialName || '--'}}</view>
+									<view class="table-cell highlight" style="flex: 1;">{{item.number || '--'}}</view>
+									<view class="table-cell" style="flex: 1.5;">{{item.currentStorageCode || '--'}}</view>
+									<view class="table-cell" style="flex: 1;" :class="item.finishFlag == -1 ? 'text-warn' : 'text-success'">
+										{{item.finishFlag == -1 ? $t('warehouse.notShelved') : $t('warehouse.shelved')}}
+									</view>
 								</view>
 							</view>
-						</view>
+						</scroll-view>
 					</view>
 					<view class="empty-info" v-if="!orderLoaded">
 						<text class="empty-text">{{$t('warehouse.noFormInfo')}}</text>
@@ -602,6 +607,15 @@
 
 	.table-wrapper {
 		padding: 0;
+		width: 100%;
+	}
+
+	/* 固定表格总宽度：表头与数据行同宽，字段较多时可横向滚动 */
+	.table-inner {
+		display: inline-block;
+		width: 1100rpx;
+		min-width: 100%;
+		box-sizing: border-box;
 	}
 
 	.table-row {
@@ -637,6 +651,9 @@
 	}
 
 	.table-cell {
+		/* 允许按 flex 比例收缩，保证表头与数据行逐列对齐 */
+		flex-basis: 0;
+		min-width: 0;
 		font-size: 24rpx;
 		color: #333;
 		padding: 0 8rpx;
