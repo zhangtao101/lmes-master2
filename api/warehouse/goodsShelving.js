@@ -2,7 +2,12 @@ import request from '/api/request.js';
 const prefixUrl = '/mes-wms/'
 
 export default {
-	// 根据单号获取列表清单
+	// 根据领料单获取对应的线边仓上下架明细（formCode 支持 主单号-序号 形式，取主单号匹配）
+	// 返回明细数组：labelCode 标签编号（新方案下架按分配记录展开，一标签一行；未分配/上架明细可能为 null）、
+	// batchCode 批次号、materialCode 料号、materialName 料名、manufacturerName 生产厂家、
+	// number 数量（下架为该标签分配量）、finishFlag（下架：1已领取/-1未领取；未分配明细按取货记录判定）、
+	// currentStorageCode 取货位置/当前储位、currentWareAreaName 库区名称、
+	// labelLocationType 位置类型（1车间线边仓料架可领 2产线锁定线边仓 3已出库无库存 4已下发待上架 0未知）
 	getByFormCode: (formCode) => {
 		return request({
 			url: `${prefixUrl}wms/linehouse/enout/getByformCode`,
