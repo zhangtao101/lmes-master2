@@ -175,14 +175,16 @@ export default {
 	 * 投料标签码校验
 	 * @param {string} labelCode - 扫码标签
 	 * @param {string} materialCode - 物料编号
+	 * @param {string} worksheetCode - 工单编号
 	 */
-	checkSmtFeed: (labelCode, materialCode) => {
+	checkSmtFeed: (labelCode, materialCode, worksheetCode) => {
 		return request({
 			url: `${prefixUrl2}workstation/opfunction/checkSmtFeed`,
 			method: "GET",
 			data: {
 				labelCode,
-				materialCode
+				materialCode,
+				worksheetCode
 			}
 		});
 	},

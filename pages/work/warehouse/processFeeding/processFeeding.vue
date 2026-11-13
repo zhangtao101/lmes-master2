@@ -564,7 +564,7 @@ export default {
 			this.checkResult = {};
 			this.checkErrorMsg = '';
 
-			moldMountingApi.checkSmtFeed(this.labelCode, this.selectedItem.materialCode).then(resp => {
+			moldMountingApi.checkSmtFeed(this.labelCode, this.selectedItem.materialCode, this.worksheetCode).then(resp => {
 				if (resp.code == 200 || resp.code == '200') {
 					this.checkStatus = 'success';
 					this.checkResult = resp.data || {};
