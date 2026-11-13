@@ -138,11 +138,11 @@
 						<scroll-view class="table-wrapper" scroll-x="true">
 							<view class="table-inner">
 								<view class="table-row table-header">
-									<view class="table-cell" style="flex: 1.5;">{{$t('warehouse.tagCode')}}</view>
+									<view class="table-cell" style="flex: 1.8;">{{$t('warehouse.tagCode')}}</view>
 									<view class="table-cell" style="flex: 1.5;">{{$t('warehouse.code')}}</view>
+									<view class="table-cell" style="flex: 1.5;">{{$t('warehouse.currentStorageCode')}}</view>
 									<view class="table-cell" style="flex: 2;">{{$t('warehouse.materialName')}}</view>
 									<view class="table-cell" style="flex: 1;">{{$t('warehouse.qty')}}</view>
-									<view class="table-cell" style="flex: 1.5;">{{$t('warehouse.currentStorageCode')}}</view>
 									<view class="table-cell" style="flex: 1;">{{$t('warehouse.status')}}</view>
 								</view>
 								<view class="table-row"
@@ -154,11 +154,11 @@
 									}"
 									@click="onRowSelect(item)"
 								>
-									<view class="table-cell" style="flex: 1.5;">{{item.labelCode || '--'}}</view>
+									<view class="table-cell" style="flex: 1.8;">{{item.labelCode || '--'}}</view>
 									<view class="table-cell" style="flex: 1.5;">{{item.materialCode || '--'}}</view>
+									<view class="table-cell" style="flex: 1.5;">{{item.currentStorageCode || '--'}}</view>
 									<view class="table-cell" style="flex: 2;">{{item.materialName || '--'}}</view>
 									<view class="table-cell highlight" style="flex: 1;">{{item.number || '--'}}</view>
-									<view class="table-cell" style="flex: 1.5;">{{item.currentStorageCode || '--'}}</view>
 									<view class="table-cell" style="flex: 1;" :class="item.finishFlag == -1 ? 'text-warn' : 'text-success'">
 										{{item.finishFlag == -1 ? $t('warehouse.notShelved') : $t('warehouse.shelved')}}
 									</view>
