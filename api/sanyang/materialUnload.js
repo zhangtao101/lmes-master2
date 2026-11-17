@@ -15,6 +15,19 @@ export default {
 			data: params || {}
 		});
 	},
+	// 展示称重记录：根据设备编号查询已装载的物料记录（与设备物料卸载的加载物料查询一致）
+	// 参数：equipCode 设备编号
+	// 返回数组元素含：id、materialName 物料名称、materialCode 物料编号、
+	//              actualWt 称重重量、unit 单位、createTime 装载时间
+	selectMaterial: (equipCode) => {
+		return request({
+			url: `${prefixUrl}palletiz/selectMaterial`,
+			method: 'GET',
+			data: {
+				equipCode: equipCode
+			}
+		});
+	},
 	// 修改加载数量：卸载后回写记录
 	// payload：id 记录id、actualWt 原数量-修改后数量（需要传的值）
 	updateLabel: (payload) => {
