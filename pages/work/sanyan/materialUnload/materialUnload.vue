@@ -280,7 +280,7 @@
 				this.resetList();
 			},
 
-			// 卸载：传给后台的值为原值 - 修改后的托盘数量
+			// 卸载：传给后台的值为修改后的托盘数量（与设备物料卸载一致）
 			onUnload: function() {
 				const _this = this;
 				if (!_this.canUnload) {
@@ -293,11 +293,10 @@
 					return;
 				}
 				const qty = Number(_this.form.palletQty);
-				const unloadWt = _this.selectedRow.actualWt - qty;
 				_this.submitting = true;
 				materialUnloadApi.updateLabel({
 					id: _this.selectedRow.id,
-					actualWt: unloadWt
+					actualWt: qty
 				}).then(function(res) {
 					_this.submitting = false;
 					if (res.code == 200) {
