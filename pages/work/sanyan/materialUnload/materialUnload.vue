@@ -101,6 +101,7 @@
 
 <script>
 	import materialUnloadApi from '/api/sanyang/materialUnload.js';
+	import useWebSocket from '/common/websocket.js';
 	import WorkInstructionQuery from '../utils/workInstructionQuery.vue';
 	import LineEquipQuery from '../utils/lineEquipQuery.vue';
 	import EquipmentQuery from '../utils/equipmentQuery.vue';
@@ -129,7 +130,21 @@
 				rows: [], // 装载记录列表
 				selectedRow: null, // 选中的记录行
 				loadingList: false, // 记录查询中
-				submitting: false // 卸载提交中
+				submitting: false, // 卸载提交中
+				ws: null // WebSocket 连接实例（webSocketType=7，用于推送刷新表格）
+			}
+		},
+		onLoad: function() {
+			// 建立 WebSocket 连接：收到推送消息时刷新装载记录表格
+			this.ws = useWebSocket(this.onWsMessage, {
+				webSocketType: 7
+			});
+		},
+		onUnload: function() {
+			// 页面卸载时关闭 WebSocket 连接，释放定时器与连接
+			if (this.ws) {
+				this.ws.close();
+				this.ws = null;
 			}
 		},
 		computed: {
@@ -157,6 +172,15 @@
 			}
 		},
 		methods: {
+			// ========== WebSocket 推送 ==========
+
+			// 收到 WebSocket 推送：已选设备时刷新装载记录表格
+			onWsMessage: function(data) {
+				if (this.palletLabel) {
+					this.fetchRecords();
+				}
+			},
+
 			// ========== 作业指示选择 ==========
 
 			// 打开作业指示选择弹层

@@ -76,6 +76,7 @@
 
 <script>
 	import deviceMaterialUnloadApi from '/api/sanyang/deviceMaterialUnload.js';
+	import useWebSocket from '/common/websocket.js';
 	import EquipmentQuery from '../utils/equipmentQuery.vue';
 
 	export default {
@@ -93,7 +94,21 @@
 				rows: [], // 加载物料列表
 				selectedRow: null, // 选中的记录行
 				loadingList: false, // 记录查询中
-				submitting: false // 卸载提交中
+				submitting: false, // 卸载提交中
+				ws: null // WebSocket 连接实例（webSocketType=7，用于推送刷新表格）
+			}
+		},
+		onLoad: function() {
+			// 建立 WebSocket 连接：收到推送消息时刷新加载物料表格
+			this.ws = useWebSocket(this.onWsMessage, {
+				webSocketType: 7
+			});
+		},
+		onUnload: function() {
+			// 页面卸载时关闭 WebSocket 连接，释放定时器与连接
+			if (this.ws) {
+				this.ws.close();
+				this.ws = null;
 			}
 		},
 		computed: {
@@ -121,6 +136,15 @@
 			}
 		},
 		methods: {
+			// ========== WebSocket 推送 ==========
+
+			// 收到 WebSocket 推送：已选设备时刷新加载物料表格
+			onWsMessage: function(data) {
+				if (this.equipCode) {
+					this.fetchRecords();
+				}
+			},
+
 			// ========== 设备选择 ==========
 
 			// 打开设备选择弹层
