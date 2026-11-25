@@ -264,6 +264,7 @@
 	"warehouse.lineLockNumber": "Line Warehouse Locked Qty",
 	"warehouse.lineTotalNumber": "Line Warehouse Total Qty",
 	"warehouse.waitReceiveQty": "Wait Receive Qty",
+	"warehouse.waitReceiveEmpty": "Pending quantity is empty, please confirm",
 	"warehouse.receivedQty": "Received Qty",
 	"warehouse.outboundDetail": "Outbound Detail",
 	"warehouse.packageQty": "Package Qty",

@@ -264,6 +264,7 @@
 	"warehouse.lineLockNumber": "线边仓锁定数量",
 	"warehouse.lineTotalNumber": "线边仓总数量",
 	"warehouse.waitReceiveQty": "待领数量",
+	"warehouse.waitReceiveEmpty": "待领取数量为空, 请确认",
 	"warehouse.receivedQty": "已领数量",
 	"warehouse.outboundDetail": "出库明细",
 	"warehouse.packageQty": "包装数量",

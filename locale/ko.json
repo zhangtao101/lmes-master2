@@ -264,6 +264,7 @@
 	"warehouse.lineLockNumber": "라인 창고 잠금 수량",
 	"warehouse.lineTotalNumber": "라인 창고 총수량",
 	"warehouse.waitReceiveQty": "대기 수령 수량",
+	"warehouse.waitReceiveEmpty": "수령 대기 수량이 비어 있습니다. 확인해 주세요",
 	"warehouse.receivedQty": "수령 수량",
 	"warehouse.outboundDetail": "출고 상세",
 	"warehouse.packageQty": "포장 수량",

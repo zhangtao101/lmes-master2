@@ -178,17 +178,24 @@
 		},
 		methods: {
 			loadStoreRequisitionInfo: async function(code) {
-				this.formCode = code;
-				const res = await material.storeRequisitionInfo(this.formCode);
-				if (res.code == 200) {
-					this.formData = res.data
-				} else {
-					uni.showToast({
-						title: res.msg,
-						icon: 'none'
-					})
+				uni.showLoading({
+					title: this.$t('warehouse.loading'),
+					mask: true
+				});
+				try {
+					this.formCode = code;
+					const res = await material.storeRequisitionInfo(this.formCode);
+					if (res.code == 200) {
+						this.formData = res.data
+					} else {
+						uni.showToast({
+							title: res.msg,
+							icon: 'none'
+						})
+					}
+				} finally {
+					uni.hideLoading();
 				}
-
 			},
 			loadLabelInfo: async function(code) {
 				await this.handleLabelResult(code);
@@ -198,39 +205,73 @@
 			// outType 为弹窗选择的出库类型，未传时按普通出库处理
 			handleLabelResult: async function(code, skipWindow, outType) {
 				const _this = this;
-				if (!skipWindow) {
-					// 根据标签判定操作弹窗：1 表示需要弹窗选择，-1 表示不需要弹窗选择
-					const windowRes = await material.checkLabelWindows(code);
-					const windowData = (windowRes && windowRes.code == 200 && windowRes.data) ?
-						windowRes.data : {};
-					_this.checkFlag = windowData.checkFlag != null ? windowData.checkFlag : -1;
-					if (_this.checkFlag == 1) {
-						// 需要弹窗：由用户选择线边仓调拨、线边仓发料或直接出库
-						_this.showOutTypeSelector(code, windowData.labelInfo || {}, {
-							lineHouseNumber: windowData.lineHouseNumber,
-							lineLockNumber: windowData.lineLockNumber,
-							lineTotalNumber: windowData.lineTotalNumber
-						});
-						return;
+				uni.showLoading({
+					title: _this.$t('warehouse.loading'),
+					mask: true
+				});
+				try {
+					if (!skipWindow) {
+						// 根据标签判定操作弹窗：1 表示需要弹窗选择，-1 表示不需要弹窗选择
+						const windowRes = await material.checkLabelWindows(code);
+						const windowData = (windowRes && windowRes.code == 200 && windowRes.data) ?
+							windowRes.data : {};
+						_this.checkFlag = windowData.checkFlag != null ? windowData.checkFlag : -1;
+						if (_this.checkFlag == 1) {
+							// 需要弹窗：由用户选择线边仓调拨、线边仓发料或直接出库
+							_this.showOutTypeSelector(code, windowData.labelInfo || {}, {
+								lineHouseNumber: windowData.lineHouseNumber,
+								lineLockNumber: windowData.lineLockNumber,
+								lineTotalNumber: windowData.lineTotalNumber
+							});
+							return;
+						}
 					}
-				}
-				// 线边仓发料传 2，其余（含未弹窗与直接出库）传 1
-				const labelOutType = outType === OutType.lineEdge ? LABEL_OUT_TYPE_LINE_SIDE :
-					LABEL_OUT_TYPE_DIRECT;
-				// 无需弹窗或已选择出库方式：拉取标签信息并入列（与原流程一致）
-				const res = await material.getLabelInfo(code, OperateType.materialOut, _this.formCode,
-					labelOutType);
-				if (res.code == 200) {
-					// 记录该标签的出库类型：线边仓发料为 lineEdge，其余为普通出库
-					_this.labelOutType[code] = outType || OutType.common;
-					//动态生成响应式变量
-					_this.takeCount[`takecount_${code}`] = res.data.packageNumber;
-					_this.labelList.push(res.data)
-				} else {
-					uni.showToast({
-						title: res.msg,
-						icon: 'none'
-					})
+					// 线边仓发料传 2，其余（含未弹窗与直接出库）传 1
+					const labelOutType = outType === OutType.lineEdge ? LABEL_OUT_TYPE_LINE_SIDE :
+						LABEL_OUT_TYPE_DIRECT;
+					// 无需弹窗或已选择出库方式：拉取标签信息并入列（与原流程一致）
+					const res = await material.getLabelInfo(code, OperateType.materialOut, _this.formCode,
+						labelOutType);
+					if (res.code == 200) {
+						// 记录该标签的出库类型：线边仓发料为 lineEdge，其余为普通出库
+						_this.labelOutType[code] = outType || OutType.common;
+						// 按表格待领取数量限制初始领取数量，并同步扣减表格中的待领取数量
+						const detail = (_this.formData.details || []).find(function(d) {
+							return d.materialCode === res.data.materialCode;
+						});
+						if (detail) {
+							const applyNumber = Number(detail.applyNumber) || 0;
+							if (applyNumber <= 0) {
+								// 表格中该料号的待领取数量已为 0：提示并放弃入列
+								uni.showToast({
+									title: _this.$t('warehouse.waitReceiveEmpty'),
+									icon: 'none'
+								});
+								return;
+							}
+							const packageNumber = Number(res.data.packageNumber) || 0;
+							if (packageNumber >= applyNumber) {
+								// 标签数量不小于待领取数量：取待领取数量，表格待领取清零
+								_this.takeCount[`takecount_${code}`] = applyNumber;
+								detail.applyNumber = 0;
+							} else {
+								// 标签数量小于待领取数量：取标签数量，表格待领取扣减对应数量
+								_this.takeCount[`takecount_${code}`] = packageNumber;
+								detail.applyNumber = applyNumber - packageNumber;
+							}
+						} else {
+							// 表格中无该料号：按标签数量入列，不扣减
+							_this.takeCount[`takecount_${code}`] = res.data.packageNumber;
+						}
+						_this.labelList.push(res.data)
+					} else {
+						uni.showToast({
+							title: res.msg,
+							icon: 'none'
+						})
+					}
+				} finally {
+					uni.hideLoading();
 				}
 			},
 			// 操作选择弹窗：线边仓调拨 / 线边仓发料 / 直接出库
@@ -359,20 +400,28 @@
 					})
 				});
 				if (canSubmit) {
-					const res = await material.outForm(this.formCode, _labelList);
-					if (res.code == 200) {
-						uni.showToast({
-							title: this.$t('warehouse.outboundSuccess')
-						});
-						this.formCode = '';
-						this.formData = {};
-						this.labelList = [];
-						this.takeCount = {};
-						this.labelOutType = {};
-					} else {
-						uni.showToast({
-							title: res.msg
-						});
+					uni.showLoading({
+						title: this.$t('warehouse.loading'),
+						mask: true
+					});
+					try {
+						const res = await material.outForm(this.formCode, _labelList);
+						if (res.code == 200) {
+							uni.showToast({
+								title: this.$t('warehouse.outboundSuccess')
+							});
+							this.formCode = '';
+							this.formData = {};
+							this.labelList = [];
+							this.takeCount = {};
+							this.labelOutType = {};
+						} else {
+							uni.showToast({
+								title: res.msg
+							});
+						}
+					} finally {
+						uni.hideLoading();
 					}
 				}
 			}
