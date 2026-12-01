@@ -43,25 +43,23 @@
 				<scroll-view scroll-x class="table-hscroll">
 					<view class="table-hinner">
 						<view class="table-row table-header">
-							<view class="table-cell" style="flex: 1.5;">{{$t('sanyan.worksheetCodea')}}</view>
+							<view class="table-cell" style="flex: 1.3;">{{$t('sanyan.workSheetCode')}}</view>
+							<view class="table-cell" style="flex: 1;">{{$t('sanyan.indicateBatch')}}</view>
 							<view class="table-cell" style="flex: 1;">{{$t('sanyan.lineCode')}}</view>
 							<view class="table-cell" style="flex: 1.2;">{{$t('sanyan.lineName')}}</view>
 							<view class="table-cell" style="flex: 1.6;">{{$t('sanyan.productName')}}</view>
 							<view class="table-cell" style="flex: 1;">{{$t('sanyan.productCode')}}</view>
 							<view class="table-cell" style="flex: 1.1;">{{$t('sanyan.planDateStart')}}</view>
-							<view class="table-cell" style="flex: 1.3;">{{$t('sanyan.workSheetCode')}}</view>
-							<view class="table-cell" style="flex: 1;">{{$t('sanyan.indicateBatch')}}</view>
 						</view>
 						<scroll-view scroll-y class="table-body">
 							<view class="table-row" v-for="(row, index) in rows" :key="row.id || index">
-								<view class="table-cell" style="flex: 1.5;">{{row.workSheetCode || '--'}}</view>
+								<view class="table-cell" style="flex: 1.3;">{{row.workSheetCode || '--'}}</view>
+								<view class="table-cell highlight" style="flex: 1;">{{row.indicateBatch != null ? row.indicateBatch : '--'}}</view>
 								<view class="table-cell" style="flex: 1;">{{row.lineCode || '--'}}</view>
 								<view class="table-cell" style="flex: 1.2;">{{row.lineName || '--'}}</view>
 								<view class="table-cell" style="flex: 1.6;">{{row.productName || '--'}}</view>
 								<view class="table-cell" style="flex: 1;">{{row.productCode || '--'}}</view>
 								<view class="table-cell" style="flex: 1.1;">{{row.planDateStart || '--'}}</view>
-								<view class="table-cell" style="flex: 1.3;">{{row.workSheetCode || '--'}}</view>
-								<view class="table-cell highlight" style="flex: 1;">{{row.indicateBatch != null ? row.indicateBatch : '--'}}</view>
 							</view>
 							<view class="list-tip" v-if="loading">{{$t('sanyan.loading')}}</view>
 						</scroll-view>
@@ -106,12 +104,20 @@
 	import scanCode from '/common/scan.js';
 	import showBeautyToast from '@/common/beautyToast.js';
 
+	// 当前日期字符串（YYYY-MM-DD），作为作业指示日期的默认值
+	const formatToday = () => {
+		const d = new Date();
+		const m = ('0' + (d.getMonth() + 1)).slice(-2);
+		const day = ('0' + d.getDate()).slice(-2);
+		return d.getFullYear() + '-' + m + '-' + day;
+	};
+
 	export default {
 		data() {
 			return {
 				// 查询条件（uv-form 展示字段）
 				form: {
-					startTime: '', // 作业指示日期
+					startTime: formatToday(), // 作业指示日期（默认当前日期）
 					lineName: '', // 线别
 					productName: '' // 品号
 				},
@@ -236,7 +242,7 @@
 					pageNum: _this.page.pageNum,
 					pageSize: _this.page.pageSize
 				};
-				if (_this.form.startTime) params.startTime = _this.form.startTime;
+				if (_this.form.startTime) params.planDateStart = _this.form.startTime;
 				if (_this.form.lineName) params.lineName = _this.form.lineName.trim();
 				if (_this.form.productName) params.productName = _this.form.productName.trim();
 				workOrderQuery.selectByBom(params).then(function(res) {
@@ -275,10 +281,10 @@
 					});
 				});
 			},
-			// 重置：清空条件后重新查询
+			// 重置：清空条件（日期恢复默认当前日期）后重新查询
 			onReset: function() {
 				this.form = {
-					startTime: '',
+					startTime: formatToday(),
 					lineName: '',
 					productName: ''
 				};
