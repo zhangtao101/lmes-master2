@@ -45,7 +45,8 @@
 						<view class="table-cell cell-equip">{{$t('sanyan.palletizerCodeCol')}}</view>
 						<view class="table-cell cell-mname">{{$t('sanyan.materialNameCol')}}</view>
 						<view class="table-cell cell-mcode">{{$t('sanyan.materialCodeCol')}}</view>
-						<view class="table-cell cell-qty">{{$t('sanyan.numberLabel')}}</view>
+						<view class="table-cell cell-qty">{{$t('sanyan.inputNumberLabel')}}</view>
+						<view class="table-cell cell-qty">{{$t('sanyan.remainNumberLabel')}}</view>
 						<view class="table-cell cell-unit">{{$t('sanyan.unitLabel')}}</view>
 					</view>
 					<scroll-view scroll-y class="table-body">
@@ -58,6 +59,7 @@
 								<view class="table-cell cell-mname">{{row.materialName || '--'}}</view>
 								<view class="table-cell cell-mcode">{{row.materialCode || '--'}}</view>
 								<view class="table-cell cell-qty">{{row.actualWt != null ? row.actualWt : '--'}}</view>
+								<view class="table-cell cell-qty">{{row.issueWt != null ? row.issueWt : '--'}}</view>
 								<view class="table-cell cell-unit">{{row.unit || '--'}}</view>
 							</view>
 							<view class="list-tip" v-if="loadingList">{{$t('sanyan.loading')}}</view>
@@ -148,26 +150,27 @@
 			}
 		},
 		computed: {
-			// 托盘数量校验提示：仅在小于0或大于原数量时提示，其余情况不提示
+			// 托盘数量校验提示：仅在小于0或大于剩余数量(issueWt)时提示，其余情况不提示
 			qtyTip: function() {
 				if (!this.selectedRow) return '';
 				const raw = String(this.form.palletQty == null ? '' : this.form.palletQty).trim();
 				if (raw === '') return '';
 				const qty = Number(raw);
 				if (isNaN(qty) || qty < 0) return this.$t('sanyan.palletQtyInvalid');
-				if (this.selectedRow.actualWt != null && qty > Number(this.selectedRow.actualWt)) {
-					return this.$t('sanyan.palletQtyInvalid');
+				if (this.selectedRow.issueWt != null && qty > Number(this.selectedRow.issueWt)) {
+					// 提示带上具体上限数字
+					return this.$t('sanyan.palletQtyInvalidMax', { max: this.selectedRow.issueWt });
 				}
 				return '';
 			},
-			// 是否可执行卸载：已选记录行、托盘数量已填写且合法、未在提交中
+			// 是否可执行卸载：已选记录行、托盘数量已填写且合法（不超过剩余数量 issueWt）、未在提交中
 			canUnload: function() {
 				if (!this.selectedRow || this.submitting) return false;
 				const raw = String(this.form.palletQty == null ? '' : this.form.palletQty).trim();
 				if (raw === '') return false;
 				const qty = Number(raw);
 				if (isNaN(qty) || qty < 0) return false;
-				if (this.selectedRow.actualWt != null && qty > Number(this.selectedRow.actualWt)) return false;
+				if (this.selectedRow.issueWt != null && qty > Number(this.selectedRow.issueWt)) return false;
 				return true;
 			}
 		},

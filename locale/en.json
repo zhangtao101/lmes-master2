@@ -207,6 +207,8 @@
 	"sanyan.labelCodePlaceholder": "Scan or enter material LOT No.",
 	"sanyan.manufacturerLabel": "Supplier",
 	"sanyan.numberLabel": "Qty",
+	"sanyan.inputNumberLabel": "Input Qty",
+	"sanyan.remainNumberLabel": "Remaining Qty",
 	"sanyan.operateDateLabel": "Inbound Date",
 	"sanyan.validDateLabel": "Shelf Life",
 	"sanyan.produceDateLabel": "Manufacture Date",
@@ -344,6 +346,7 @@
 	"sanyan.palletQtyLabel": "Pallet Qty",
 	"sanyan.palletQtyPlaceholder": "Enter pallet quantity",
 	"sanyan.palletQtyInvalid": "Pallet quantity must be a number between 0 and the original quantity",
+	"sanyan.palletQtyInvalidMax": "Pallet quantity must be a number between 0 and {max}",
 
 	"sanyan.noRecordTip": "No loading records",
 	"sanyan.loadTimeLabel": "Load Time",

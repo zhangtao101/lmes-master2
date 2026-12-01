@@ -207,6 +207,8 @@
 	"sanyan.labelCodePlaceholder": "请扫描或输入物料lot编号",
 	"sanyan.manufacturerLabel": "供应商名称",
 	"sanyan.numberLabel": "数量",
+	"sanyan.inputNumberLabel": "投入数量",
+	"sanyan.remainNumberLabel": "剩余数量",
 	"sanyan.operateDateLabel": "入库日期",
 	"sanyan.validDateLabel": "保质期",
 	"sanyan.produceDateLabel": "制造日期",
@@ -344,6 +346,7 @@
 	"sanyan.palletQtyLabel": "托盘数量",
 	"sanyan.palletQtyPlaceholder": "请输入托盘数量",
 	"sanyan.palletQtyInvalid": "托盘数量需为不小于0且不大于原数量的数字",
+	"sanyan.palletQtyInvalidMax": "托盘数量需为不小于0且不大于{max}的数字",
 
 	"sanyan.noRecordTip": "暂无装载记录",
 	"sanyan.loadTimeLabel": "装载时间",

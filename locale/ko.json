@@ -207,6 +207,8 @@
     "sanyan.labelCodePlaceholder": "자재 LOT 번호 스캔 또는 입력",
     "sanyan.manufacturerLabel": "공급업체명",
     "sanyan.numberLabel": "수량",
+    "sanyan.inputNumberLabel": "투입 수량",
+    "sanyan.remainNumberLabel": "잔여 수량",
     "sanyan.operateDateLabel": "입고일",
     "sanyan.validDateLabel": "유효기간",
     "sanyan.produceDateLabel": "제조일",
@@ -344,6 +346,7 @@
     "sanyan.palletQtyLabel": "팔레트 수량",
     "sanyan.palletQtyPlaceholder": "팔레트 수량을 입력하세요",
     "sanyan.palletQtyInvalid": "팔레트 수량은 0 이상 원래 수량 이하의 숫자여야 합니다",
+    "sanyan.palletQtyInvalidMax": "팔레트 수량은 0 이상 {max} 이하의 숫자여야 합니다",
 
     "sanyan.noRecordTip": "적재 기록이 없습니다",
     "sanyan.loadTimeLabel": "적재 시간",
