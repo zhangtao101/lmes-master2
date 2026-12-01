@@ -11,11 +11,16 @@
 				<view class="wiq-card">
 					<uv-form :model="form" :border-bottom="false" :label-width="110" label-position="left">
 						<uv-form-item :label="$t('sanyan.dateLabel')">
-							<view class="range-select" @click="openCalendar">
-								<text :class="rangeText ? 'value' : 'placeholder'">
-									{{ rangeText || $t('sanyan.rangePlaceholder') }}
-								</text>
-								<uv-icon name="calendar" size="16" color="#c0c4cc"></uv-icon>
+							<view class="range-row">
+								<view class="range-select" @click="openCalendar">
+									<text :class="rangeText ? 'value' : 'placeholder'">
+										{{ rangeText || $t('sanyan.rangePlaceholder') }}
+									</text>
+									<uv-icon name="calendar" size="16" color="#c0c4cc"></uv-icon>
+								</view>
+								<view class="range-clear" v-if="rangeText" @click.stop="onClearTimeRange">
+									<uv-icon name="close-circle-fill" size="20" color="#c0c4cc"></uv-icon>
+								</view>
 							</view>
 						</uv-form-item>
 						<uv-form-item :label="$t('sanyan.lineLabel')">
@@ -113,6 +118,21 @@
 	import scanCode from '/common/scan.js';
 	import showBeautyToast from '@/common/beautyToast.js';
 
+	// 日期格式化为 YYYY-MM-DD
+	const formatDate = (d) => {
+		const m = ('0' + (d.getMonth() + 1)).slice(-2);
+		const day = ('0' + d.getDate()).slice(-2);
+		return d.getFullYear() + '-' + m + '-' + day;
+	};
+
+	// 默认日期范围：当前日期到后三个月
+	const getDefaultTimeRange = () => {
+		const start = new Date();
+		const end = new Date();
+		end.setMonth(end.getMonth() + 3);
+		return [formatDate(start), formatDate(end)];
+	};
+
 	export default {
 		name: 'workInstructionQuery',
 		props: {
@@ -126,7 +146,7 @@
 			return {
 				// 查询条件
 				form: {
-					timeRange: [], // 日期范围（YYYY-MM-DD 数组）
+					timeRange: getDefaultTimeRange(), // 日期范围（YYYY-MM-DD 数组，默认当前日期到后三个月）
 					lineCode: '' // 线别（产线代码）
 				},
 				// 分页信息
@@ -188,6 +208,10 @@
 					this.form.timeRange = [];
 				}
 			},
+			// 清空日期范围
+			onClearTimeRange: function() {
+				this.form.timeRange = [];
+			},
 			// 线别回车确认：扫码枪回车极快，延迟 200ms 再取值，避免拿到不完整数据
 			onLineCodeConfirm: function() {
 				const _this = this;
@@ -220,10 +244,10 @@
 				this.queried = true;
 				this.fetchList();
 			},
-			// 重置查询条件
+			// 重置查询条件（日期范围恢复默认值：当前日期到后三个月）
 			onReset: function() {
 				this.form = {
-					timeRange: [],
+					timeRange: getDefaultTimeRange(),
 					lineCode: ''
 				};
 				this.page.pageNum = 1;
@@ -376,7 +400,16 @@
 		background: #fff;
 		border-radius: 16rpx;
 
+		/* 日期范围：选择框 + 清除按钮 */
+		.range-row {
+			width: 100%;
+			display: flex;
+			align-items: center;
+			gap: 12rpx;
+		}
+
 		.range-select {
+			flex: 1;
 			display: flex;
 			align-items: center;
 			justify-content: space-between;
@@ -395,6 +428,16 @@
 			.placeholder {
 				color: #c0c4cc;
 			}
+		}
+
+		/* 清除按钮：仅在有值时显示 */
+		.range-clear {
+			flex-shrink: 0;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			width: 56rpx;
+			height: 56rpx;
 		}
 
 		/* 输入框 + 扫码按钮 */
