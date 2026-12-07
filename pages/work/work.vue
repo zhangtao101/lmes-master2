@@ -58,7 +58,8 @@
 					// { name: 'device', listKey: 'devices', titleKey: 'work.device', icon: 'setting' },
 					// { name: 'andon', listKey: 'andon', titleKey: 'work.andon', icon: 'bell' }
 				],
-				product: Object.freeze([{
+				product: Object.freeze([
+					{
 						// 工单进站
 						img: '../../static/images/gongdan_online.png',
 						nameKey: 'pages.produce.worksheeton',
