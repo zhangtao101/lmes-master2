@@ -476,6 +476,7 @@
 	"warehouse.addInItem": "新增入库项",
 	"warehouse.addOutItem": "新增出库项",
 	"warehouse.delete": "删除",
+	"warehouse.removeLabelConfirm": "确定要移除该标签吗？",
 	"warehouse.returning": "处理中...",
 	"warehouse.shelfReturn": "货架回库",
 	"warehouse.confirmSubmit": "确认提交",

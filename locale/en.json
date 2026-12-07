@@ -476,6 +476,7 @@
 	"warehouse.addInItem": "Add Inbound Item",
 	"warehouse.addOutItem": "Add Outbound Item",
 	"warehouse.delete": "Delete",
+	"warehouse.removeLabelConfirm": "Are you sure to remove this label?",
 	"warehouse.returning": "Processing...",
 	"warehouse.shelfReturn": "Shelf Return",
 	"warehouse.confirmSubmit": "Confirm Submit",

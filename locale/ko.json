@@ -476,6 +476,7 @@
 	"warehouse.addInItem": "입고 항목 추가",
 	"warehouse.addOutItem": "출고 항목 추가",
 	"warehouse.delete": "삭제",
+	"warehouse.removeLabelConfirm": "해당 라벨을 제거하시겠습니까?",
 	"warehouse.returning": "처리 중...",
 	"warehouse.shelfReturn": "선반 반납",
 	"warehouse.confirmSubmit": "확인 제출",

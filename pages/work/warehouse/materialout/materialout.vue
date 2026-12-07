@@ -109,6 +109,12 @@
 								v-model="takeCount[`takecount_${label.labelCode}`]"></uni-number-box>
 						</view>
 					</view>
+					<view class="card-footer">
+						<view class="delete-btn" @click="onRemoveLabel(label)">
+							<uni-icons type="trash" size="20" color="#fff"></uni-icons>
+							<text>{{ $t('warehouse.delete') }}</text>
+						</view>
+					</view>
 				</view>
 			</view>
 		</view>
@@ -149,7 +155,9 @@
 				// 操作弹窗判定标记：1 需要弹窗选择，-1 不需要弹窗选择
 				checkFlag: -1,
 				// 每个标签的出库类型：labelCode -> OutType（线边仓发料为 lineEdge）
-				labelOutType: {}
+				labelOutType: {},
+				// 每个标签入列时从单据明细扣减的待领取数量：labelCode -> number
+				labelDeducted: {}
 			}
 		},
 		onLoad() {
@@ -235,6 +243,8 @@
 					if (res.code == 200) {
 						// 记录该标签的出库类型：线边仓发料为 lineEdge，其余为普通出库
 						_this.labelOutType[code] = outType || OutType.common;
+						// 记录本次入列实际扣减的待领取数量，删除标签时按此值回补
+						_this.labelDeducted[code] = 0;
 						// 按表格待领取数量限制初始领取数量，并同步扣减表格中的待领取数量
 						const detail = (_this.formData.details || []).find(function(d) {
 							return d.materialCode === res.data.materialCode;
@@ -253,10 +263,12 @@
 							if (packageNumber >= applyNumber) {
 								// 标签数量不小于待领取数量：取待领取数量，表格待领取清零
 								_this.takeCount[`takecount_${code}`] = applyNumber;
+								_this.labelDeducted[code] = applyNumber;
 								detail.applyNumber = 0;
 							} else {
 								// 标签数量小于待领取数量：取标签数量，表格待领取扣减对应数量
 								_this.takeCount[`takecount_${code}`] = packageNumber;
+								_this.labelDeducted[code] = packageNumber;
 								detail.applyNumber = applyNumber - packageNumber;
 							}
 						} else {
@@ -380,8 +392,57 @@
 					}
 				}, 200);
 			},
+			// 删除已入列标签：二次确认后回补待领取数量并清理对应缓存
+			onRemoveLabel: function(label) {
+				const _this = this;
+				if (!label || !label.labelCode) return;
+				uni.showModal({
+					title: _this.$t('warehouse.confirm'),
+					content: _this.$t('warehouse.removeLabelConfirm'),
+					success: function(res) {
+						if (!res.confirm) return;
+						const code = label.labelCode;
+						const deducted = Number(_this.labelDeducted[code]) || 0;
+						if (deducted > 0) {
+							const detail = (_this.formData.details || []).find(function(d) {
+								return d.materialCode === label.materialCode;
+							});
+							if (detail) {
+								detail.applyNumber = (Number(detail.applyNumber) || 0) + deducted;
+							}
+						}
+						const currentIndex = _this.labelList.findIndex(function(item) {
+							return item.labelCode === code;
+						});
+						if (currentIndex > -1) {
+							_this.labelList.splice(currentIndex, 1);
+						}
+						delete _this.takeCount[`takecount_${code}`];
+						delete _this.labelOutType[code];
+						delete _this.labelDeducted[code];
+						uni.showToast({
+							title: _this.$t('warehouse.delete'),
+							icon: 'success'
+						});
+					}
+				});
+			},
 			onSubmit: async function() {
 				const _this = this;
+				if (!_this.formCode) {
+					uni.showToast({
+						title: _this.$t('warehouse.scanFormFirst'),
+						icon: 'none'
+					});
+					return;
+				}
+				if (!_this.labelList || _this.labelList.length === 0) {
+					uni.showToast({
+						title: _this.$t('warehouse.addLabelFirst'),
+						icon: 'none'
+					});
+					return;
+				}
 				const _labelList = [];
 				let canSubmit = true;
 				this.labelList.forEach(label => {
@@ -399,7 +460,7 @@
 						number: _this.takeCount[`takecount_${label.labelCode}`]
 					})
 				});
-				if (canSubmit) {
+				if (canSubmit && _labelList.length > 0) {
 					uni.showLoading({
 						title: this.$t('warehouse.loading'),
 						mask: true
@@ -415,6 +476,7 @@
 							this.labelList = [];
 							this.takeCount = {};
 							this.labelOutType = {};
+							this.labelDeducted = {};
 						} else {
 							uni.showToast({
 								title: res.msg
@@ -432,6 +494,30 @@
 <style lang="less" scoped>
 	@import "@/static/styles/warehouse.less";
 	@import "@/static/styles/warehouse-common.less";
+
+	.label-info-container {
+		.card-footer {
+			display: flex;
+			justify-content: flex-end;
+			margin-top: 16rpx;
+
+			.delete-btn {
+				display: flex;
+				align-items: center;
+				gap: 8rpx;
+				padding: 12rpx 32rpx;
+				background: linear-gradient(135deg, #ff4d4f 0%, #d9363e 100%);
+				border-radius: 32rpx;
+				color: #fff;
+				font-size: 24rpx;
+
+				&:active {
+					transform: scale(0.96);
+					opacity: 0.9;
+				}
+			}
+		}
+	}
 
 	.scan-input-row {
 		display: flex;
